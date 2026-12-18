@@ -44,8 +44,26 @@ function setup( opts ) {
 		}
 		throw new Error( 'unexpected local call' );
 	} ) );
+
 	const foreignUrls = [];
-	const foreign = createFakeApi( opts.foreign || ( () => ( { value: { query: { pages: [ { revisions: [ { slots: { main: { content: SOURCE } } } ] } ] } } } ) ) );
+	const foreign = createFakeApi(
+		opts.foreign || ( () => ( {
+			value: {
+				query: {
+					pages: [
+						{
+							revisions: [
+								{
+									slots: { main: { content: SOURCE } }
+								}
+							]
+						}
+					]
+				}
+			}
+		} ) )
+	);
+
 	const env = {
 		mw, document: doc, api, $: createFakeJquery( doc, opts.jq ),
 		foreignApi: ( url ) => {
@@ -103,6 +121,21 @@ test( 'auto-runs when opened with refrescue=1', async () => {
 		setTimeout( r, 20 );
 	} );
 	assert.match( doc.getElementById( 'wpTextbox1' ).value, /cite web/ );
+} );
+
+// ---- Editor protection ----
+test( 'does not overwrite editor changes made while references are being retrieved', async () => {
+	const { doc, fns } = setup();
+	const pending = fns.run();
+
+	// Simulate the editor changing while the asynchronous API requests are pending.
+	const newerText = PAGE + '\nA note added by the editor while the lookup was running.';
+	doc.getElementById( 'wpTextbox1' ).value = newerText;
+
+	const report = await pending;
+	assert.deepEqual( [ report.state, report.errorKey ], [ 'error', 'ptaf-rr-stale' ] );
+	assert.equal( doc.getElementById( 'wpTextbox1' ).value, newerText );
+	assert.equal( doc.getElementById( 'wpSummary' ).value, '' );
 } );
 
 test( 'keeps a summary the user already wrote', async () => {

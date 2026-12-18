@@ -287,6 +287,11 @@ function attach( env ) {
 			};
 			let summarySet = false;
 			if ( result.fixed.length ) {
+				// API requests are asynchronous. Do not overwrite text the editor changed
+				// while Reference Rescue was retrieving the source references.
+				if ( $box.textSelection( 'getContents' ) !== original ) {
+					throw userError( 'ptaf-rr-stale' );
+				}
 				try {
 					$box.textSelection( 'setContents', result.text );
 				} catch ( e ) {

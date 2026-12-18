@@ -15,6 +15,7 @@
 		"ptaf-rr-notes": "{{PLURAL:$1|This reference is|These references are}} a note in another language, not a citation. Translate {{PLURAL:$1|it|them}} before publishing: $2",
 		"ptaf-rr-show-changes": "Show changes",
 		"ptaf-rr-source-gone": "The source revision is no longer available. Nothing was changed.",
+		"ptaf-rr-stale": "The text changed while Reference Rescue was looking up references. Your newer edits were protected. Run Reference Rescue again.",
 		"ptaf-rr-summary": "Reference Rescue: copied $1 missing {{PLURAL:$1|reference|references}} from [[:$2:Special:Redirect/revision/$3|$4]]",
 		"ptaf-rr-template-legacy": "Template $1 on this wiki is an older version and ignores these fields: $2",
 		"ptaf-rr-template-missing": "Template $1 does not exist on this wiki, so the copied reference may show as a red link.",
