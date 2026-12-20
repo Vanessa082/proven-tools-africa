@@ -71,6 +71,7 @@ function para( doc, text ) {
  * @param {Object} [report.source] { lang, revid, title, url }
  * @param {Array} [report.fixed] [{ name, group, body, isNote }]
  * @param {Array} [report.notFound] [{ name, group }]
+ * @param {string[]} [report.missingNoteGroups] Reference groups lacking a notes list on the page
  * @param {Array} [report.templates] [{ template, status: 'ok'|'missing'|'legacy', params: [] }]
  * @param {boolean} [report.templatesUnchecked]
  * @param {Object} [handlers] { onShowChanges, onUndo }
@@ -105,6 +106,7 @@ function renderReport( doc, msg, report, handlers ) {
 	// state === 'fixed'
 	const fixed = report.fixed || [];
 	const notFound = report.notFound || [];
+	const missingNoteGroups = report.missingNoteGroups || [];
 	const notes = fixed.filter( ( f ) => f.isNote );
 	const parts = [];
 	const body = doc.createElement( 'div' );
@@ -133,6 +135,9 @@ function renderReport( doc, msg, report, handlers ) {
 	if ( notes.length ) {
 		body.appendChild( para( doc, msg( 'ptaf-rr-notes', notes.length, names( notes ) ) ) );
 	}
+	missingNoteGroups.forEach( ( group ) => {
+		body.appendChild( para( doc, msg( 'ptaf-rr-missing-group', group ) ) );
+	} );
 	( report.templates || [] ).forEach( ( t ) => {
 		if ( t.status === 'missing' ) {
 			body.appendChild( para( doc, msg( 'ptaf-rr-template-missing', t.template ) ) );
@@ -145,7 +150,7 @@ function renderReport( doc, msg, report, handlers ) {
 	}
 	parts.push( body );
 
-	const hasWarnings = notFound.length || notes.length || report.templatesUnchecked ||
+	const hasWarnings = notFound.length || notes.length || missingNoteGroups.length || report.templatesUnchecked ||
 		( report.templates || [] ).some( ( t ) => t.status !== 'ok' );
 	const box = notice.build( doc, {
 		type: fixed.length ? ( hasWarnings ? 'warning' : 'success' ) : 'warning',
