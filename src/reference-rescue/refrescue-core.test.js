@@ -166,3 +166,14 @@ for ( const name of fs.readdirSync( dir ) ) {
 		assert.deepEqual( keys( core.findOrphans( r.text ) ), [] );
 	} );
 }
+// ---- T449747: missing notes-list warning (failing-first) ----
+test( 'Ibrahima Cissé reports missing notes-list group without inserting one', () => {
+	const base = path.join( __dirname, 'fixtures', 'ha-ibrahima-cisse' );
+	const page = fs.readFileSync( path.join( base, 'page.wikitext' ), 'utf8' );
+	const source = fs.readFileSync( path.join( base, 'source.wikitext' ), 'utf8' );
+	const r = core.rescue( page, source );
+
+	assert.deepEqual( r.missingNoteGroups, [ 'lower-alpha' ] );
+	assert.doesNotMatch( r.text, /<references\b[^>]*\bgroup\s*=\s*["']?lower-alpha/i );
+	assert.doesNotMatch( r.text, /\{\{\s*notelist\b/i );
+} );

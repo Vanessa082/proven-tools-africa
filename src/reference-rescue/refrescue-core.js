@@ -28,7 +28,7 @@ const ATTR = /([a-zA-Z]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'/>]+))/g;
  * @return {string}
  */
 function decodeName( s ) {
-	const named = { amp: '&', quot: '"', lt: '<', gt: '>', apos: '\'', nbsp: ' ' };
+	const named = { amp: '&', quot: '"', lt: '<', gt: '>', apos: '\'', nbsp: ' ' };
 	return s.replace( /&(#x[0-9a-fA-F]+|#[0-9]+|[a-zA-Z]+);/g, ( m, e ) => {
 		if ( e[ 0 ] === '#' ) {
 			const code = e[ 1 ] === 'x' || e[ 1 ] === 'X' ? parseInt( e.slice( 2 ), 16 ) : parseInt( e.slice( 1 ), 10 );
@@ -248,12 +248,46 @@ function isCitation( body ) {
 	return templatesIn( body ).some( ( t ) => /^(cite|citation|webarchive|harvnb|sfn|isbn|doi)/i.test( t ) );
 }
 
+function escapeRegex( str ) {
+	return String( str ).replace( /[.*+?^${}()|[\]\\]/g, '\\$&' );
+}
+
+function hasNotesListForGroup( maskedPageText, group ) {
+	const escaped = escapeRegex( group );
+	const tagMatch = new RegExp(
+		'<references\\b[^>]*\\bgroup\\s*=\\s*["\']?' + escaped + '["\']?',
+		'i'
+	);
+	const tplMatch = new RegExp(
+		'\\{\\{\\s*(?:reflist|references|notelist)\\b[^}]*\\|\\s*group\\s*=\\s*["\']?' + escaped + '["\']?',
+		'i'
+	);
+	return tagMatch.test( maskedPageText ) || tplMatch.test( maskedPageText );
+}
+
+function findMissingNoteGroups( pageText, notes ) {
+	const masked = maskNonWikitext( pageText || '' );
+	const groups = new Set();
+	for ( const item of notes || [] ) {
+		if ( item && item.group ) {
+			groups.add( item.group );
+		}
+	}
+	const missing = [];
+	for ( const group of groups ) {
+		if ( !hasNotesListForGroup( masked, group ) ) {
+			missing.push( group );
+		}
+	}
+	return missing.sort();
+}
+
 /**
  * Copy definitions of orphaned references from the source wikitext into the page.
  *
  * @param {string} page Wikitext of the page being edited
  * @param {string} source Wikitext of the Content Translation source revision
- * @return {{text: string, orphans: Array, fixed: Array, notFound: Array, notes: Array}}
+ * @return {{text: string, orphans: Array, fixed: Array, notFound: Array, notes: Array, missingNoteGroups: string[]}}
  */
 function rescue( page, source ) {
 	const orphans = findOrphans( page );
@@ -284,12 +318,15 @@ function rescue( page, source ) {
 	edits.sort( ( a, b ) => b.start - a.start ).forEach( ( e ) => {
 		text = text.slice( 0, e.start ) + e.replacement + text.slice( e.end );
 	} );
+	const notes = fixed.filter( ( f ) => f.isNote );
+	const missingNoteGroups = findMissingNoteGroups( page, notes );
 	return {
 		text: text,
 		orphans: orphans,
 		fixed: fixed,
 		notFound: notFound,
-		notes: fixed.filter( ( f ) => f.isNote )
+		notes: notes,
+		missingNoteGroups: missingNoteGroups
 	};
 }
 

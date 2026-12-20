@@ -44,5 +44,6 @@
 	"ptaf-ca-name": "Name of the tool. Can be translated.",
 	"ptaf-ca-title": "Title of the alert shown right after saving. $1 = number of different errors.",
 	"ptaf-ca-intro": "Sentence before the list of errors. $1 = number of errors.",
-	"ptaf-ca-howto": "Link after each error to the help section."
+	"ptaf-ca-howto": "Link after each error to the help section.",
+	"ptaf-rr-missing-group": "Warning shown in the Reference Rescue panel when copied notes belong to a group with no notes list on the page. $1 is the group name (for example, lower-alpha)."
 }

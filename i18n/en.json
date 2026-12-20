@@ -44,5 +44,6 @@
 	"ptaf-ca-name": "Citation Alert",
 	"ptaf-ca-title": "Your edit added {{PLURAL:$1|a citation error|$1 citation errors}}.",
 	"ptaf-ca-intro": "Fixing {{PLURAL:$1|it|them}} now removes the red error text from the page:",
-	"ptaf-ca-howto": "How to fix"
+	"ptaf-ca-howto": "How to fix",
+	"ptaf-rr-missing-group": "Copied notes use group \"$1\", which has no notes list on this page. Add <references group=\"$1\"/> or {{notelist}} if needed."
 }

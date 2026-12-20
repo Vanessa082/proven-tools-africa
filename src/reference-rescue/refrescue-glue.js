@@ -282,6 +282,7 @@ function attach( env ) {
 				source: source,
 				fixed: result.fixed,
 				notFound: result.notFound,
+				missingNoteGroups: result.missingNoteGroups || [],
 				templates: templates || [],
 				templatesUnchecked: templates === null
 			};
