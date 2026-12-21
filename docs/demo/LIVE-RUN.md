@@ -66,3 +66,9 @@ The word list is not on Hausa Wikipedia yet, so it came from `wiki/MediaWiki-Edi
 - Installed by following `docs/admin-guide.md` section 3 with the files from `wiki/` unchanged: 19 gadget pages, 4 description pages, the hooked-letter list, and `wiki/Gadgets-definition-ha.txt`.
 - Result: Preferences → Gadgets shows "Proven tools for African Wikipedias" with the 3 tools. Ticked, all three modules load (`ready`); Hooked Letters reads the list from its `MediaWiki:` page.
 - Found: the guide did not mention the section heading page `MediaWiki:Gadget-section-proven-tools` (now added). After editing gadget pages from the command line, the web server kept an old cached gadget list until restart (APCu cache); editing on-wiki does not have this problem.
+## Run 4: Citation Alert automatic after-save alert (21 Dec 2026)
+
+- Tested live on Hausa Wikipedia (`ha.wikipedia.org`) on **21 December 2026** using **Google Chrome (Windows)** (T449750).
+- Loaded `User:Aradhyarrrr/citealert.js` via `User:Aradhyarrrr/common.js`, performed a hard reload (`Ctrl + Shift + R`), and saved a broken citation (`<ref>{{cite web |url=bad-url |date=99-99-2026}}</ref>`) in `User:Aradhyarrrr/sandbox`: the Citation Alert banner (`Your edit added 4 citation errors...`) appeared automatically right after save.
+- Saved a follow-up edit (`Testing second save.`) to `User:Aradhyarrrr/sandbox` while the citation error was already present: no alert appeared.
+- Blanked `User:Aradhyarrrr/sandbox` afterwards.
